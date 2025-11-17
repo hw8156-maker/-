@@ -72,3 +72,50 @@
   </main>
 </body>
 </html>
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>혜원의 프로젝트 페이지</title>
+</head>
+
+<body>
+    <h1>내 웹페이지</h1>
+    <p>아래는 MQTT 메시지를 실시간으로 표시하는 영역입니다.</p>
+
+    <div style="margin-top:30px; padding:20px; background:#f0f0f0; border-radius:10px;">
+        <h2>📡 MQTT 메시지</h2>
+        <div id="mqtt-box" style="font-size:20px; color:#333; font-weight:bold;">
+            (메시지 기다리는 중...)
+        </div>
+    </div>
+
+    <!-- MQTT Client 라이브러리 -->
+    <script src="https://unpkg.com/paho-mqtt/paho-mqtt.min.js"></script>
+
+    <script>
+        const clientID = "webclient_" + Math.random().toString(16).substr(2, 8);
+        const client = new Paho.MQTT.Client("wss://damoa.io:8084/mqtt", clientID);
+
+        client.onConnectionLost = function(responseObject) {
+            console.log("MQTT Connection Lost:", responseObject.errorMessage);
+        };
+
+        client.onMessageArrived = function(message) {
+            console.log("MQTT Message Arrived:", message.payloadString);
+            document.getElementById("mqtt-box").innerText = message.payloadString;
+        };
+
+        client.connect({
+            onSuccess: function() {
+                console.log("MQTT Connected!");
+                client.subscribe("ewha/2270095"); // 학번으로 구독!
+            },
+            useSSL: true
+        });
+    </script>
+
+</body>
+</html>
